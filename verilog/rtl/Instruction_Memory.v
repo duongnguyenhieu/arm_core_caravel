@@ -1,47 +1,55 @@
-`timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 18.11.2025 21:28:43
-// Design Name: 
-// Module Name: Instruction_Memory
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
+`default_nettype none
 
+module Instruction_Memory (
+    input  wire        clk,
+    
+    // --- C?NG GHI: D�nh cho RISC-V (Wishbone) n?p code ---
+    input  wire        wb_we,    // Write Enable t? Wishbone
+    input  wire [31:0] wb_addr,  // ??a ch? t? Wishbone
+    input  wire [31:0] wb_data,  // D? li?u m� m�y (32-bit l?nh)
+    
+    // --- C?NG ??C: D�nh cho ARM Fetch l?nh ---
+    input  wire [31:0] A,        // Program Counter (PC)
+    output wire [31:0] RD        // L?nh tr? v? cho ARM
+);
 
-module Instruction_Memory(
-    input  [31:0] A,      // Address (Địa chỉ từ PC)
-    output [31:0] RD      // Read Data (Lệnh đọc ra)
+    // =========================================================================
+    // X? L� T�N HI?U ?I?U KHI?N (SRAM Macro d�ng t�ch c?c m?c th?p - Active Low)
+    // =========================================================================
+    
+    // Port 0 (D�nh cho Wishbone n?p code)
+    wire csb0 = ~wb_we;           // Chip Select Port 0: Ch? b?t khi Wishbone ra l?nh ghi
+    wire web0 = ~wb_we;           // Write Enable: 0 = Ghi, 1 = ??c
+    wire [3:0] wmask0 = 4'b1111;  // Write Mask: Ghi ??ng th?i c? 4 byte (32-bit)
+    
+    // Port 1 (D�nh cho ARM Fetch l?nh)
+    wire csb1 = 1'b0;             // Chip Select Port 1: Lu�n b?t ?? ARM l�c n�o c?ng ??c ???c l?nh
+
+    // =========================================================================
+    // G?I MACRO SRAM V?T L� C?A SKYWATER 130nm
+    // =========================================================================
+    sky130_sram_1kbyte_1rw1r_32x256_8 sram_macro (
+`ifdef USE_POWER_PINS
+        .vccd1(vccd1),  // Ngu?n 1.8V
+        .vssd1(vssd1),  // ??t
+`endif
+
+        // --- PORT 0: ??ng b? theo xung nh?p d??ng ?? Wishbone ghi code ---
+        .clk0  (clk),
+        .csb0  (csb0),
+        .web0  (web0),
+        .wmask0(wmask0),
+        .addr0 (wb_addr[9:2]),
+        .din0  (wb_data),
+        .dout0 (),              // B? tr?ng v� Wishbone kh�ng c?n ??c ng??c ra
+
+        // --- PORT 1: ??ng b? theo s??n �M ?? c?u ki?n tr�c Single-Cycle ---
+        // (??c l?nh ? gi?a chu k?, ?? ARM c� d? li?u x? l� tr??c nh?p clock ti?p theo)
+        .clk1  (~clk),          
+        .csb1  (csb1),
+        .addr1 (A[9:2]),
+        .dout1 (RD)
     );
 
-    // 1. Khai báo mảng nhớ (Memory Array)
-    // Tạo 64 từ nhớ (words), mỗi từ 32-bit.
-    // Bạn có thể tăng số lượng [63:0] lên nếu chương trình dài hơn.
-    reg [31:0] mem[63:0];
-
-    // 2. Logic Đọc (Read Logic)
-    // Quan trọng: Dùng A[31:2] thay vì A.
-    // Lý do: PC đếm theo Byte (0, 4, 8...), còn mảng mem đánh số theo Word (0, 1, 2...).
-    // Phép toán [31:2] tương đương với việc chia địa chỉ cho 4.
-    assign RD = mem[A[31:2]];
-
-    // 3. Nạp chương trình (Load Program)
-    // Dùng để nạp mã máy từ file hex/dat bên ngoài vào mảng nhớ khi bắt đầu mô phỏng.
-    //initial begin
-        // "memfile.dat" là tên file chứa mã hex của chương trình test.
-        // Nếu file không tồn tại, mô phỏng sẽ báo lỗi hoặc bộ nhớ sẽ toàn 0.
-        //$readmemh("memfile.dat", mem);
-    //end
-
 endmodule
+`default_nettype wire

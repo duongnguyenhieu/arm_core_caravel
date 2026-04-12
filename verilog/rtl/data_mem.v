@@ -1,30 +1,48 @@
+`default_nettype none
+
 module data_mem(
-  input clk,
-  input WE,                // Write Enable lấy từ MemWrite của Control Unit
-  input [31:0] A,          // Address
-  input [31:0] WD,         // Write Data
-  output reg [31:0] ReadData // Read Data
+    input  wire        clk,
+    input  wire        WE,          // Write Enable t? Control Unit [cite: 12]
+    input  wire [31:0] A,           // Address [cite: 12]
+    input  wire [31:0] WD,          // Write Data [cite: 12]
+    output wire [31:0] ReadData     // Read Data [cite: 12]
 );
 
-  // Bộ nhớ RAM 256 ô, mỗi ô 32-bit ,thiết kế mô phỏng nên ta chỉ cần 8 bit(255 ô) để đánh địa chỉ. ứng với 1KB bộ nhớ
-  reg [31:0] ram [0:255];
-  integer i;
+    // -------------------------------------------------------------------------
+    // THI?T L?P T�N HI?U ?I?U KHI?N SRAM (Active Low)
+    // -------------------------------------------------------------------------
+    
+    // S? d?ng Port 0 c?a Macro cho c? thao t�c ??c v� Ghi (1RW)
+    wire csb0 = 1'b0;               // Chip Select Port 0: Lu�n b?t [cite: 12]
+    wire web0 = ~WE;                // Write Enable Bar: 0 khi WE=1 (Ghi), 1 khi WE=0 (??c) [cite: 12]
+    wire [3:0] wmask0 = 4'b1111;    // Ghi to�n b? 32-bit (4 bytes) [cite: 13]
+    
+    // Port 1 c?a Macro kh�ng s? d?ng (Read-only port)
+    wire csb1 = 1'b1;               // V� hi?u h�a Port 1
 
-  // Khởi tạo RAM về 0
-  initial begin
-    for (i = 0; i < 256; i = i + 1)
-      ram[i] = 32'b0;
-  end
+    // -------------------------------------------------------------------------
+    // INSTANTIATE SKY130 SRAM MACRO (1KB - 256 x 32 bits) [cite: 13, 14]
+    // -------------------------------------------------------------------------
+    sky130_sram_1kbyte_1rw1r_32x256_8 sram_data_macro (
+`ifdef USE_POWER_PINS
+        .vccd1(vccd1),
+        .vssd1(vssd1),
+`endif
+        // S? d?ng xung nh?p ??o ?? ??m b?o d? li?u s?n s�ng trong c�ng chu k? Single-Cycle
+        .clk0  (~clk),              
+        .csb0  (csb0),
+        .web0  (web0),
+        .wmask0(wmask0),
+        .addr0 (A[9:2]),            // ?�nh ??a ch? 256 � (d?ch tr�i 2 bit) [cite: 17]
+        .din0  (WD),
+        .dout0 (ReadData),
 
-  // Ghi dữ liệu vào RAM khi WE = 1 tại cạnh lên của clk
-  always @(posedge clk) begin
-    if (WE)
-      ram[A[9:2]] <= WD; // Dùng A[9:2] để đánh địa chỉ (256 ô) ( giải thích: Mỗi lần tăng 4 byte (1 word) nên t phải dịch trái 2 bit )
-  end
+        // Port 1 kh�ng d�ng
+        .clk1  (clk),
+        .csb1  (csb1),
+        .addr1 (8'b0),
+        .dout1 ()
+    );
 
-  // Đọc dữ liệu từ RAM 
-  always @(*) begin
-    ReadData = ram[A[9:2]];
-  end
-  
-  endmodule 
+endmodule
+`default_nettype wire
