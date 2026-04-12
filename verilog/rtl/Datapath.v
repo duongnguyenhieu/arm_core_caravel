@@ -26,7 +26,13 @@ module Datapath(
     output        N,
     output        Z,
     output        C,
-    output        V
+    output        V,
+    
+    
+    // --- THÊM: Các c?ng n?p l?nh t? Wishbone ---
+    input         wb_imem_we,
+    input  [31:0] wb_imem_addr,
+    input  [31:0] wb_imem_data
 );
 
     // INTERNAL WIRES
@@ -49,6 +55,10 @@ module Datapath(
 
     // Instruction Memory
     Instruction_Memory imem(
+        .wb_we(wb_imem_we),    // Write Enable t? Wishbone
+        .wb_addr(wb_imem_addr),  // ??a ch? t? Wishbone
+        .wb_data(wb_imem_data),
+    
         .A(PC),
         .RD(RD)
     );

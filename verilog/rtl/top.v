@@ -9,8 +9,11 @@ module top (
     input  clk,
     input  reset,
     output [31:0] ALUResult,
-    output [31:0] PC_out,    // Thêm chân này để Yosys không xóa mạch
+    output [31:0] PC_out,   
     
+    input         wb_imem_we,
+    input  [31:0] wb_imem_addr,
+    input  [31:0] wb_imem_data
     
 );
 
@@ -49,7 +52,12 @@ module top (
         .SrcB(SrcB),
         .ExtImm(ExtImm),
         .RD1(RD1),
-        .RD2(RD2) // Đảm bảo KHÔNG có dấu phẩy ở đây
+        .RD2(RD2), // �?ảm bảo KHÔNG có dấu phẩy ở đây
+        
+        //Input wishbone
+        .wb_imem_we(wb_imem_we),    // Write Enable t? Wishbone
+        .wb_imem_addr(wb_imem_addr),  // ??a ch? t? Wishbone
+        .wb_imem_data(wb_imem_data)
     );
     
     // ... (phần dưới giữ nguyên) ...

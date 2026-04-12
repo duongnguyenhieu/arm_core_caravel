@@ -13,7 +13,10 @@
 // limitations under the License.
 // SPDX-License-Identifier: Apache-2.0
 
-`default_nettype none
+//`default_nettype none
+`define MPRJ_IO_PADS 38
+
+
 /*
  *-------------------------------------------------------------
  *
