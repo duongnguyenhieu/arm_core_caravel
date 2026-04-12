@@ -13,7 +13,7 @@
 // limitations under the License.
 // SPDX-License-Identifier: Apache-2.0
 
-//`default_nettype none
+`default_nettype none
 
 module user_proj_example (
 `ifdef USE_POWER_PINS
@@ -50,30 +50,30 @@ module user_proj_example (
     // =======================================================
     // 1. LOGIC GIAO TI?P WISHBONE BUS
     // =======================================================
-    wire valid = wbs_cyc_i & wbs_stb_i; // Bus h?p l? khi c? Cyc v‡ Stb ??u b?t
+    wire valid = wbs_cyc_i & wbs_stb_i; // Bus h?p l? khi c? Cyc v√† Stb ??u b?t
     wire is_write = valid & wbs_we_i;   // L?nh GHI h?p l?
 
-    // T?o tÌn hi?u ACK: Tr? 1 chu k? xung nh?p ?? ch? RAM ghi xong
+    // T?o t√≠n hi?u ACK: Tr? 1 chu k? xung nh?p ?? ch? RAM ghi xong
     reg ack_reg;
     always @(posedge wb_clk_i or posedge wb_rst_i) begin
         if (wb_rst_i) begin
             ack_reg <= 1'b0;
         end else begin
-            // Ch? b?t ACK 1 nh?p khi cÛ valid, sau ?Û t? t?t ?? tr·nh dÌnh chu k?
+            // Ch? b?t ACK 1 nh?p khi c√≥ valid, sau ?√≥ t? t?t ?? tr√°nh d√≠nh chu k?
             ack_reg <= valid & !ack_reg; 
         end
     end
     assign wbs_ack_o = ack_reg;
 
-    // KÈo d? li?u ??c t? Wishbone xu?ng 0 vÏ b?n ch?a cÛ nhu c?u ??c ng??c t? ARM ra RISC-V
+    // K√©o d? li?u ??c t? Wishbone xu?ng 0 v√¨ b?n ch?a c√≥ nhu c?u ??c ng??c t? ARM ra RISC-V
     assign wbs_dat_o = 32'b0; 
 
     // =======================================================
-    // 2. GIAO TI?P V?I C¡C CH¬N NGO?I VI (IO PADS & IRQ)
+    // 2. GIAO TI?P V?I C√ÅC CH√ÇN NGO?I VI (IO PADS & IRQ)
     // =======================================================
-    assign io_out = 38'b0;          // KhÙng xu?t tÌn hi?u ra IO ngo‡i
-    assign io_oeb = {38{1'b1}};     // C?u hÏnh t?t c? ch‚n IO l‡ Input (M?c 1 l‡ Disable Output)
-    assign irq = 3'b000;            // Ch?a d˘ng ng?t
+    assign io_out = 38'b0;          // Kh√¥ng xu?t t√≠n hi?u ra IO ngo√†i
+    assign io_oeb = {38{1'b1}};     // C?u h√¨nh t?t c? ch√¢n IO l√† Input (M?c 1 l√† Disable Output)
+    assign irq = 3'b000;            // Ch?a d√πng ng?t
 
     // =======================================================
     // 3. LOGIC ANALYZER ?? DEBUG
@@ -81,11 +81,11 @@ module user_proj_example (
     wire [31:0] arm_alu_res;
     wire [31:0] arm_pc_out;
     
-    // ??y PC ra LA[63:32] v‡ ALUResult ra LA[31:0], ph?n cÚn l?i nh?i s? 0
+    // ??y PC ra LA[63:32] v√† ALUResult ra LA[31:0], ph?n c√≤n l?i nh?i s? 0
     assign la_data_out = {64'b0, arm_pc_out, arm_alu_res};
 
     // =======================================================
-    // 4. INSTANTIATE L’I ARM C?A B?N
+    // 4. INSTANTIATE L√ïI ARM C?A B?N
     // =======================================================
     top arm_core(
         .clk(wb_clk_i),
@@ -94,7 +94,7 @@ module user_proj_example (
         .PC_out(arm_pc_out),   
         
         // Wishbone n?p code
-        .wb_imem_we(is_write),       // S? d?ng d‚y is_write ?„ ???c b?o v? thay vÏ n?i th?ng we_i
+        .wb_imem_we(is_write),       // S? d?ng d√¢y is_write ?√£ ???c b?o v? thay v√¨ n?i th?ng we_i
         .wb_imem_addr(wbs_adr_i),
         .wb_imem_data(wbs_dat_i)
     );
